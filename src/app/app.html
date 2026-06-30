@@ -1,0 +1,173 @@
+@let foeP = foe();
+@let meP = me();
+
+<div class="table">
+  <!-- ================= OPPONENT (top) ================= -->
+  <section class="side foe-side">
+    <div class="hero-row">
+      <!-- Base -->
+      <div class="base" [class.targetable]="isTargetable(baseRef(foeP))" (click)="onChar(baseRef(foeP))">
+        <div class="base-hp">🛡 {{ foeP.base.hp }}</div>
+        <div class="base-meta">
+          <div class="base-name">{{ foeP.name }}</div>
+          <div class="base-sub">Base @if (foeP.base.armor > 0) { · 🛡{{ foeP.base.armor }} armor }</div>
+        </div>
+      </div>
+
+      <!-- Character -->
+      @if (character(foeP); as ch) {
+        <hr-card
+          [def]="def(ch.defId)"
+          [unit]="ch"
+          [threat]="threat(ch)"
+          [targetable]="isTargetable(unitRef(foeP, ch))"
+          (click)="onChar(unitRef(foeP, ch))"
+        />
+      } @else {
+        <div class="downed">{{ leaderName(foeP) }}<br /><span>downed</span></div>
+      }
+
+      <div class="resources">
+        <div class="att">
+          @for (i of pips(foeP.maxAttunement); track i) {
+            <span class="pip" [class.full]="i < foeP.attunement"></span>
+          }
+          <span class="att-num">{{ foeP.attunement }}/{{ foeP.maxAttunement }}</span>
+        </div>
+        <div class="counts">🂠 {{ foeP.hand.length }} · Deck {{ foeP.deck.length }}</div>
+      </div>
+    </div>
+
+    <div class="board">
+      @for (u of constructs(foeP); track u.uid) {
+        <hr-card
+          [def]="def(u.defId)"
+          [unit]="u"
+          [threat]="threat(u)"
+          [targetable]="isTargetable(unitRef(foeP, u))"
+          (click)="onChar(unitRef(foeP, u))"
+        />
+      } @empty {
+        <div class="empty-board">no constructs in play</div>
+      }
+    </div>
+  </section>
+
+  <!-- ================= MIDBAR ================= -->
+  <div class="midbar">
+    <div class="banner">
+      @if (pending(); as p) {
+        <span class="prompt">{{ p.prompt }}</span>
+        <button class="btn ghost" (click)="cancel()">Cancel</button>
+      } @else {
+        <span class="turn-tag">{{ meP.name }}'s turn</span>
+        <button class="btn end" (click)="endTurn()">End Turn ⮕</button>
+      }
+    </div>
+    <div class="log">
+      @for (e of eng.log().slice().reverse(); track $index) {
+        <div class="log-line k-{{ e.kind }}">{{ e.text }}</div>
+      }
+    </div>
+  </div>
+
+  <!-- ================= ME (bottom) ================= -->
+  <section class="side me-side">
+    <div class="board">
+      @for (u of constructs(meP); track u.uid) {
+        <hr-card
+          [def]="def(u.defId)"
+          [unit]="u"
+          [threat]="threat(u)"
+          [attackable]="!pending() && eng.canAttack(u.uid)"
+          [targetable]="isTargetable(unitRef(meP, u))"
+          (click)="onChar(unitRef(meP, u))"
+        />
+      } @empty {
+        <div class="empty-board">play a Companion to deploy a construct here</div>
+      }
+    </div>
+
+    <div class="hero-row">
+      <!-- Base -->
+      <div class="base" [class.targetable]="isTargetable(baseRef(meP))" (click)="onChar(baseRef(meP))">
+        <div class="base-hp">🛡 {{ meP.base.hp }}</div>
+        <div class="base-meta">
+          <div class="base-name">{{ meP.name }}</div>
+          <div class="base-sub">Base @if (meP.base.armor > 0) { · 🛡{{ meP.base.armor }} armor }</div>
+        </div>
+      </div>
+
+      <!-- Character -->
+      @if (character(meP); as ch) {
+        <hr-card
+          [def]="def(ch.defId)"
+          [unit]="ch"
+          [threat]="threat(ch)"
+          [attackable]="!pending() && eng.canAttack(ch.uid)"
+          [targetable]="isTargetable(unitRef(meP, ch))"
+          (click)="onChar(unitRef(meP, ch))"
+        />
+      } @else {
+        <div class="downed">{{ leaderName(meP) }}<br /><span>downed — returns next turn</span></div>
+      }
+
+      <!-- Class ability -->
+      <button class="power" [disabled]="!eng.canUseAbility()" [class.used]="meP.classAbilityUsed" (click)="useAbility()">
+        <span class="pw-name">{{ meLeader().ability.name }}</span>
+        <span class="pw-cost">{{ meLeader().ability.cost }}⬡ · {{ meLeader().className }}</span>
+        <span class="pw-text">{{ meLeader().ability.text }}</span>
+      </button>
+
+      <div class="resources">
+        <div class="att big">
+          @for (i of pips(meP.maxAttunement); track i) {
+            <span class="pip" [class.full]="i < meP.attunement"></span>
+          }
+          <span class="att-num">{{ meP.attunement }}/{{ meP.maxAttunement }}</span>
+        </div>
+        <div class="counts">Deck {{ meP.deck.length }}</div>
+      </div>
+    </div>
+
+    <div class="hand">
+      @for (c of meP.hand; track c.uid) {
+        @let d = def(c.defId);
+        <div class="hand-card" [class.dimmed]="!eng.canPlay(c.uid) && !pending()">
+          <hr-card
+            [def]="d"
+            [playable]="!pending() && eng.canPlay(c.uid)"
+            [showSurge]="!pending() && eng.canSurge(c.uid)"
+            (click)="onHand(c.uid)"
+          />
+          @if (!pending() && eng.canSurge(c.uid)) {
+            <button class="surge-btn" (click)="onSurge(c.uid, $event)">Surge {{ d.surge!.cost }}</button>
+          }
+        </div>
+      }
+    </div>
+  </section>
+</div>
+
+<!-- ================= CURTAIN (pass device) ================= -->
+@if (curtain() && winner() === null) {
+  <div class="overlay">
+    <div class="overlay-card">
+      <div class="big">Pass the device</div>
+      <div class="sub">{{ meP.name }} — it's your turn.</div>
+      <div class="hint">Make sure your opponent isn't peeking.</div>
+      <button class="btn end" (click)="curtain.set(false)">I'm ready ⮕</button>
+    </div>
+  </div>
+}
+
+<!-- ================= GAME OVER ================= -->
+@if (winner() !== null) {
+  <div class="overlay">
+    <div class="overlay-card win">
+      <div class="big">Victory</div>
+      <div class="sub">{{ winnerName() }} wins the duel.</div>
+      <button class="btn end" (click)="newGame()">New Game</button>
+    </div>
+  </div>
+}

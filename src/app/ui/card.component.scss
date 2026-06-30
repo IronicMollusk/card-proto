@@ -1,0 +1,215 @@
+:host {
+  display: block;
+}
+
+.card {
+  --asp: #8b93a7;
+  position: relative;
+  width: 116px;
+  height: 168px;
+  border-radius: 10px;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: #eef1f7;
+  background: linear-gradient(160deg, #232838, #161a26 70%);
+  border: 1.5px solid color-mix(in srgb, var(--asp) 55%, #2a2f3f);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.04), 0 4px 10px rgba(0, 0, 0, 0.45);
+  font-size: 11px;
+  user-select: none;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease;
+}
+
+.asp-tide {
+  --asp: #3fa9e0;
+}
+.asp-forge {
+  --asp: #e0a23f;
+}
+.asp-wild {
+  --asp: #5fbf63;
+}
+.asp-gate {
+  --asp: #a972e6;
+}
+.asp-neutral {
+  --asp: #9aa3b5;
+}
+
+.card-top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.cost {
+  flex: 0 0 auto;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  background: radial-gradient(circle at 35% 30%, #6fd0ff, #1565b8);
+  color: #04101f;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+}
+.name {
+  font-weight: 700;
+  line-height: 1.05;
+  font-size: 11px;
+}
+
+.art {
+  flex: 1 1 auto;
+  border-radius: 6px;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--asp) 35%, #0c0f17), #0c0f17);
+  border: 1px solid color-mix(in srgb, var(--asp) 30%, transparent);
+  min-height: 34px;
+}
+.glyph {
+  font-size: 26px;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.6));
+}
+
+.kw {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+.chip {
+  font-size: 8.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 1px 5px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--asp) 30%, #1b2030);
+  border: 1px solid color-mix(in srgb, var(--asp) 45%, transparent);
+  font-weight: 700;
+}
+
+.text {
+  font-size: 9.5px;
+  line-height: 1.18;
+  color: #cfd6e6;
+  overflow: hidden;
+}
+.type-line {
+  margin-top: auto;
+  font-size: 8.5px;
+  color: color-mix(in srgb, var(--asp) 70%, #aab2c5);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.stats {
+  position: absolute;
+  bottom: -7px;
+  left: -7px;
+  right: -7px;
+  display: flex;
+  justify-content: space-between;
+  pointer-events: none;
+}
+.might,
+.resolve {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-weight: 900;
+  font-size: 14px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.6);
+}
+.might {
+  background: radial-gradient(circle at 35% 30%, #ffd27a, #c8841a);
+  color: #2a1500;
+}
+.resolve {
+  background: radial-gradient(circle at 35% 30%, #ff8f8f, #b22020);
+  color: #2a0000;
+}
+.resolve.hurt {
+  background: radial-gradient(circle at 35% 30%, #ff6b6b, #7a1010);
+}
+
+.surge {
+  position: absolute;
+  top: 30px;
+  right: 4px;
+  font-size: 8px;
+  font-weight: 800;
+  color: #ffe08a;
+  background: rgba(60, 40, 0, 0.6);
+  padding: 1px 4px;
+  border-radius: 6px;
+  border: 1px solid #c8841a;
+}
+
+/* ---- interactive states ---- */
+.card.is-unit {
+  height: 132px;
+}
+.card.playable {
+  cursor: pointer;
+  border-color: #ffe08a;
+  box-shadow: 0 0 0 1px #ffe08a, 0 0 14px rgba(255, 224, 138, 0.35), 0 4px 10px rgba(0, 0, 0, 0.45);
+}
+.card.playable:hover {
+  transform: translateY(-10px);
+}
+.card.attackable {
+  cursor: pointer;
+  border-color: #7dff9b;
+  box-shadow: 0 0 0 1px #7dff9b, 0 0 12px rgba(125, 255, 155, 0.4);
+}
+.card.attackable:hover {
+  transform: translateY(-6px);
+}
+.card.targetable {
+  cursor: crosshair;
+  border-color: #ff6b6b;
+  box-shadow: 0 0 0 2px #ff6b6b, 0 0 16px rgba(255, 107, 107, 0.6);
+  animation: pulse 0.9s infinite alternate;
+}
+.card.exhausted {
+  filter: grayscale(0.5) brightness(0.8);
+}
+.card.warded {
+  box-shadow: 0 0 0 2px #bfe9ff, 0 0 14px rgba(160, 220, 255, 0.55), 0 4px 10px rgba(0, 0, 0, 0.45);
+}
+.card.character {
+  border-color: #ffe08a;
+  background: linear-gradient(160deg, #2c2a40, #1a1726 70%);
+  box-shadow: inset 0 0 0 1px rgba(255, 224, 138, 0.25), 0 4px 12px rgba(0, 0, 0, 0.5);
+}
+.card.character .cost {
+  background: radial-gradient(circle at 35% 30%, #ffe9a8, #c8901a);
+}
+
+.threat {
+  position: absolute;
+  top: -8px;
+  left: -8px;
+  z-index: 4;
+  font-size: 10px;
+  font-weight: 800;
+  color: #ffdada;
+  background: linear-gradient(#a83232, #6e1414);
+  border: 1px solid #ff9a9a;
+  border-radius: 9px;
+  padding: 1px 6px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+}
+
+@keyframes pulse {
+  from {
+    box-shadow: 0 0 0 2px #ff6b6b, 0 0 8px rgba(255, 107, 107, 0.4);
+  }
+  to {
+    box-shadow: 0 0 0 2px #ff6b6b, 0 0 20px rgba(255, 107, 107, 0.85);
+  }
+}
